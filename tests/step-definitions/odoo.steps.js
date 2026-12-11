@@ -390,8 +390,8 @@ Then(/^(I |we )*should( not)* see "([^"]*)?" items? in the cart$/, async functio
     const hidden = el.classList.contains('d-none') || !el.getClientRects().length;
     return hidden ? '0' : (el.textContent || '').replace(/\s+/g, '').trim();
   }).catch(() => '');
-  // The badge changes after the add-to-cart request answers: wait for it.
-  const deadline = Date.now() + SHORT_TIMEOUT;
+  // The badge changes after the add-to-cart request answers: wait for it, as long as the other assertions wait.
+  const deadline = Date.now() + WAIT_TIMEOUT;
   let count = await shown();
   while ((count === expected) === Boolean(notCase) && Date.now() < deadline) {
     await this.page.waitForTimeout(250);
