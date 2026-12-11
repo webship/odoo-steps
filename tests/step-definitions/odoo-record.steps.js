@@ -1307,10 +1307,19 @@ async function writeInChatter(world, kind, text) {
     });
   }
   const input = chatter.locator('.o-mail-Composer-input').first();
-  await input.waitFor({ state: 'visible', timeout: SHORT_TIMEOUT });
-  await input.fill(text);
   const send = chatter.locator('.o-mail-Composer-send:visible').first();
-  await send.click();
+  try {
+    await input.waitFor({ state: 'visible', timeout: SHORT_TIMEOUT });
+    await input.fill(text);
+    await send.click({ timeout: SHORT_TIMEOUT });
+  } catch (error) {
+    throw friendly({
+      action: `write and send the ${kind} in the chatter`,
+      target: '.o-mail-Composer-input, .o-mail-Composer-send',
+      cause: error,
+      hint: 'The composer opens under the chatter\'s buttons; a dialog left open on the record can keep it from opening.',
+    });
+  }
   const posted = chatter.locator('.o-mail-Message').filter({ hasText: textPattern(text) }).first();
   try {
     await posted.waitFor({ state: 'visible', timeout: WAIT_TIMEOUT });

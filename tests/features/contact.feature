@@ -4,13 +4,13 @@ Feature: Odoo contact form
   So that the site owner can answer me
 
   Scenario: The contact page shows the form
-    Given I am on the contact us page
+    Given I am on "/contactus"
     Then I should see the contact us form
     And the response status code should be 200
 
   @critical
   Scenario: A complete form is confirmed
-    Given I am on the contact us page
+    Given I am on "/contactus"
     When I fill in the contact form with:
       | Name         | Webship Review                            |
       | Phone Number | +1 555 0100                               |
@@ -23,7 +23,7 @@ Feature: Odoo contact form
     And I should see "Thank You!"
 
   Scenario: A form with a missing required field is refused
-    Given I am on the contact us page
+    Given I am on "/contactus"
     When I fill in the contact form with:
       | Name    | Webship Review |
       | Subject | No email       |

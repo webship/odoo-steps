@@ -369,6 +369,8 @@ When(/^(I |we )*add (?:the |this )?(?:current )?product to the cart$/, async fun
  * Assert the cart badge shows, or does not show, the given item count. Reads
  * `.my_cart_quantity`, the header cart-icon badge "website_sale" updates
  * whenever the session cart changes, and waits for it to read that number.
+ * An empty cart counts as "0": the shop hides the badge (`d-none`) when the
+ * cart is empty, so a hidden badge reads 0, whatever its text.
  *
  * Example #1: Then I should see "1" item in the cart
  * Example #2: And I should see "2" items in the cart
@@ -380,12 +382,30 @@ When(/^(I |we )*add (?:the |this )?(?:current )?product to the cart$/, async fun
 Then(/^(I |we )*should( not)* see "([^"]*)?" items? in the cart$/, async function (pronounCase, notCase, expectedCount) {
   const badge = this.page.locator('.my_cart_quantity').first();
   await assertPresence(badge, undefined, 'the cart quantity badge (".my_cart_quantity")', {
+    attached: true,
     hint: 'The badge sits on the header cart icon; a header without the cart link (an eCommerce option) has no badge.',
   });
-  await assertText(badge, String(expectedCount), notCase, 'the cart quantity badge', {
-    exact: true,
-    hint: 'The badge is updated by the add-to-cart request; a configurator dialog left open keeps the old count.',
-  });
+  const expected = String(expectedCount || '').trim();
+  const shown = () => badge.evaluate((el) => {
+    const hidden = el.classList.contains('d-none') || !el.getClientRects().length;
+    return hidden ? '0' : (el.textContent || '').replace(/\s+/g, '').trim();
+  }).catch(() => '');
+  // The badge changes after the add-to-cart request answers: wait for it.
+  const deadline = Date.now() + SHORT_TIMEOUT;
+  let count = await shown();
+  while ((count === expected) === Boolean(notCase) && Date.now() < deadline) {
+    await this.page.waitForTimeout(250);
+    count = await shown();
+  }
+  if ((count === expected) === Boolean(notCase)) {
+    throw friendly({
+      message: notCase
+        ? `Expected the cart badge not to read "${expected}".`
+        : `Expected the cart badge to read "${expected}".`,
+      cause: `the badge reads "${count}"${count === '0' ? ' (it is hidden: the cart is empty)' : ''}`,
+      hint: 'The badge is updated by the add-to-cart request; a configurator dialog left open keeps the old count.',
+    });
+  }
 });
 
 // ---------------------------------------------------------------------------
@@ -478,6 +498,10 @@ async function requireContactForm(world) {
 }
 
 /**
+ * Deprecated since 2.2.0, removed in 2.3.0: it repeats webship-js's own
+ * steps. Use `Given I am on "/contactus"` and
+ * `Then the response status code should be 200` instead.
+ *
  * Navigate to the "Contact us" page at `/contactus` and check that the site
  * serves it: the Website layout is there and the page is not the 404 page.
  *
@@ -489,6 +513,12 @@ async function requireContactForm(world) {
  *
  */
 Given(/^(I am |we are )*on the (?:contact[ -]?us|contact) page$/, async function (pronounCase) {
+  const notice = 'Deprecated: "I am on the contact us page" is removed in @webship-js/odoo-steps 2.3.0. Use webship-js\'s own steps: Given I am on "/contactus", then: the response status code should be 200.';
+  if (!global.__webshipOdooContactPageWarned) {
+    global.__webshipOdooContactPageWarned = true;
+    console.warn(`[odoo-steps] ${notice}`);
+  }
+  if (typeof this.log === 'function') this.log(notice);
   await navigate(this, '/contactus');
   const page = this.page;
   const notFound = await page.locator('main h1', { hasText: '404' }).count();

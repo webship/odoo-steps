@@ -27,3 +27,10 @@ Feature: Odoo login
     And I should not see the login form
     When I am not logged in
     Then I should see the login form
+
+  Scenario: A visitor who opens a page of the portal is sent to the login screen, which keeps the page to return to
+    Given I am not logged in
+    When I go to "/my/home"
+    Then the path should be "/web/login"
+    And current url should have the "redirect" parameter with the "/my/home" value
+    And I should see the login form

@@ -28,12 +28,16 @@ Feature: Odoo shop
     But I should not be on the shop index
     And the response status code should be 200
 
-  Scenario: Adding a product updates the cart badge
+  Scenario: Adding a product updates the cart badge, and the cart stays with the visitor
     Given I am on "/shop"
+    Then I should see "0" items in the cart
     When I open the first product in the shop
     And I add the product to the cart
     Then I should see "1" item in the cart
     But I should not see "2" items in the cart
+    When I go to "/shop"
+    Then I should see "1" item in the cart
+    But I should not see "0" items in the cart
 
   # Adding to the cart opens an order for the visitor (a quotation of the
   # archived "Public user" contact, from the website). The administrator
