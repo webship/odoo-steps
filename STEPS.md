@@ -125,7 +125,7 @@ Every step of `@webship-js/odoo-steps`, written from the step definitions by `np
 | `Then I should be on the events page` | Assert the current page is, or is not, the Events index/listing template. |
 | `Then I should be on the jobs page` | Assert the current page is, or is not, the Jobs (recruitment) listing template. |
 | `Then I should see job openings` | Assert at least one job opening link is, or none is, visible on the Jobs page. |
-| `Given I am on the contact us page` | Navigate to the "Contact us" page at `/contactus` and check that the site serves it. |
+| `Given I am on the contact us page` | Deprecated since 2.2.0, removed in 2.3.0. |
 | `Then I should see the contact us form` | Assert the "Contact us" form is, or is not, visible. |
 | `When I fill in the contact form with:` | Fill the contact form from a table. |
 | `When I submit the contact form` | Submit the contact form with its button (`.s_website_form_send`) and wait for the answer of the site. |
