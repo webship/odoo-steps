@@ -336,7 +336,8 @@ Then(/^(I |we )*should( not)* see the "([^"]*)" product in the shop$/, async fun
  * as of Odoo 17), this opens an "Added to your cart" dialog instead of
  * updating the cart directly; the step then dismisses it through its
  * "Continue Shopping" action, which keeps the item in the cart without
- * leaving the product page.
+ * leaving the product page. The dialog opens once the request answers, so the
+ * step waits for it, or for the cart badge to change, whichever comes first.
  *
  * Example #1: When I add the product to the cart
  * Example #2: When we add this product to the cart
@@ -347,6 +348,9 @@ Then(/^(I |we )*should( not)* see the "([^"]*)" product in the shop$/, async fun
  */
 When(/^(I |we )*add (?:the |this )?(?:current )?product to the cart$/, async function (pronounCase) {
   const addToCart = this.page.locator('#add_to_cart').first();
+  const badge = this.page.locator('.my_cart_quantity').first();
+  const count = () => badge.evaluate((el) => (el.classList.contains('d-none') || !el.getClientRects().length ? '0' : (el.textContent || '').trim())).catch(() => '');
+  const before = await count();
   try {
     await addToCart.waitFor({ state: 'visible', timeout: WAIT_TIMEOUT });
     await addToCart.click();
@@ -358,9 +362,18 @@ When(/^(I |we )*add (?:the |this )?(?:current )?product to the cart$/, async fun
       hint: 'Open a product page first; a product that is out of stock or not published has no add-to-cart button.',
     });
   }
+  // The dialog of a product with options opens once the request answers, which can take seconds: wait for it,
+  // or for the badge to change (a product without options), whichever comes first.
   const continueShopping = this.page.getByRole('button', { name: /Continue Shopping/i }).or(this.page.getByText('Continue Shopping')).first();
-  if (await continueShopping.isVisible({ timeout: 5000 }).catch(() => false)) {
-    await continueShopping.click();
+  const deadline = Date.now() + WAIT_TIMEOUT;
+  while (Date.now() < deadline) {
+    if (await continueShopping.isVisible().catch(() => false)) {
+      await continueShopping.click();
+      break;
+    }
+    const now = await count();
+    if (now && now !== before) break;
+    await this.page.waitForTimeout(250);
   }
   await waitForPageLoad(this.page, budget(this));
 });
