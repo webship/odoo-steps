@@ -32,5 +32,7 @@ Feature: Odoo login
     Given I am not logged in
     When I go to "/my/home"
     Then the path should be "/web/login"
-    And current url should have the "redirect" parameter with the "/my/home" value
+    # Odoo keeps the page with its query string, so the value is "/my/home?" on Odoo 17.
+    And current url should have the "redirect" parameter
+    And the url should match "[?&]redirect=%2Fmy%2Fhome"
     And I should see the login form
