@@ -296,6 +296,10 @@ The accounts this repository's suite logs in as, exactly as `cucumber.js` lists 
 
 Issues and pull requests are tracked on [GitHub](https://github.com/webship/odoo-steps). `2.0.x` is the active branch.
 
+## Sponsor
+
+Webship-js, its step packs, Webship Workspace and its plugins are free and open source. If they help your team, please [sponsor Webship](https://webship.co/sponsor). Sponsorship keeps them working with every new release of the platforms they test.
+
 ## License
 
 MIT © Webship.co. See [LICENSE](LICENSE).
