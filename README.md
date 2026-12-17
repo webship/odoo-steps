@@ -4,6 +4,10 @@
 
 [![Test](https://github.com/webship/odoo-steps/actions/workflows/test.yml/badge.svg)](https://github.com/webship/odoo-steps/actions/workflows/test.yml)
 
+<!-- links:start -->
+**Links:** [npm](https://www.npmjs.com/package/@webship-js/odoo-steps) · [GitHub](https://github.com/webship/odoo-steps) · [Issues](https://github.com/webship/odoo-steps/issues) · [Releases](https://github.com/webship/odoo-steps/releases) · [Docs](https://webship.co/docs/webship-js/2.0.x/odoo-step-definitions) · [Webship-js](https://webship.co/docs/webship-js/2.0.x)
+<!-- links:end -->
+
 Odoo step definitions for [webship-js](https://www.npmjs.com/package/webship-js), the Playwright and Cucumber testing framework. `@webship-js/odoo-steps` gives a tester plain-English steps for an Odoo site: logging in as a named user, opening an app and a menu, searching and grouping records, filling a form by the labels of its fields, saving, following the status bar, moving a kanban card, answering a dialog, reading a notification, writing in the chatter, checking access rights, and the pages of the website.
 
 It is a plugin for webship-js and does not run alone. Add it to a webship-js project.
@@ -182,6 +186,8 @@ module.exports = {
 
 Accounts are configuration. Create them once on the site under test, with the groups each one needs, and keep their passwords in the environment. A feature names a handle (`Given I am a logged in user with the "salesperson" user`); it never creates an account and never carries a password.
 
+In the [Webship Workspace](https://webship.co/docs/webship-workspace/1.0.x) (container-based, DDEV by default), the [`@webship.co/workspace-odoo`](https://webship.co/docs/webship-workspace/1.0.x/plugins/odoo) plugin builds a site and wires this pack into its tests: see [its Install section](https://github.com/webship/workspace-odoo#install).
+
 ## Example
 
 ```gherkin
@@ -269,6 +275,20 @@ Settings read from the environment:
 - `ODOO_DATABASE` names the database to log in to on a server that holds several.
 - `WEBSHIP_VIDEO=on-failure` records the browser; `WEBSHIP_JS_ERROR_MODE=fail` fails a scenario on a JavaScript error (`@js-off` silences one scenario).
 - `WEBSHIP_STEP_TIMEOUT=<milliseconds>` changes the step timeout of webship-js (45 seconds); a `timeout` key in `cucumber.js` does not.
+
+## Users and roles
+
+The accounts this suite signs in as, each with a real role of Odoo (the build makes them with its own tools).
+
+| User | Role in Odoo | What they can do |
+| --- | --- | --- |
+| `admin` | Administration: Settings | Everything |
+| `salesperson` | Sales: User (own documents only) | Own quotations, orders, leads |
+| `accountant` | Invoicing: Invoicing | Invoices and payments |
+| `employee` | Internal user (no app group) | Discuss, own employee data |
+| `portal` | Portal user | Website and /my only |
+
+Roles as Odoo documents them: https://www.odoo.com/documentation/18.0/applications/general/users/access_rights.html
 
 ## Test users
 
